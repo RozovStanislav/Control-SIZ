@@ -1,0 +1,28 @@
+{
+  "timestamp": "20260927_003656",
+  "model_name": "yolov8n.pt",
+  "run_name": "yolov8n_ppe_gpu",
+  "epochs": 28,
+  "imgsz": 512,
+  "batch": 16,
+  "seed": 42,
+  "classes": [
+    "helmet",
+    "vest",
+    "gloves",
+    "goggles",
+    "boots",
+    "mask",
+    "no_helmet",
+    "no_vest",
+    "no_gloves",
+    "no_goggles",
+    "no_boots",
+    "no_mask"
+  ],
+  "nc": 12,
+  "mAP50": 0.7626142446879268,
+  "mAP50-95": 0.4555533057979943,
+  "precision": 0.7371783429452966,
+  "recall": 0.707145317269407
+}

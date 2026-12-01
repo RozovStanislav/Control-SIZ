@@ -1,0 +1,8 @@
+node_modules/
+.env
+dist/
+static/
+data/
+.ipynb_checkpoints/
+__pycache__/
+.gradio/

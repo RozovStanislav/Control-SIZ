@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPE Control — детекция СИЗ</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background: #0b0e1a;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+        .container {
+            background: #1a1f2f;
+            padding: 35px 35px 30px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 640px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            color: #fff;
+            border: 1px solid #2e3a52;
+        }
+        .container h1 { font-size: 26px; font-weight: 600; margin-bottom: 6px; }
+        .container .sub {
+            color: #8892b0; font-size: 15px; margin-bottom: 24px;
+            border-bottom: 1px solid #2e3a52; padding-bottom: 15px;
+        }
+        .container .sub b { color: #64ffda; }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block; font-size: 14px; color: #ccd6f6;
+            margin-bottom: 6px; font-weight: 500;
+        }
+        .form-group input[type=file] {
+            width: 100%; padding: 12px 14px; border-radius: 10px;
+            border: 1px dashed #2e3a52; background: #0f1525; color: #fff;
+            font-size: 15px; outline: none; transition: 0.2s; cursor: pointer;
+        }
+        .form-group input[type=file]:hover { border-color: #64ffda; }
+        .form-group .hint { display: block; font-size: 12px; color: #667799; margin-top: 6px; }
+
+        .btn {
+            width: 100%; padding: 13px;
+            background: linear-gradient(135deg, #64ffda, #48b5a0);
+            border: none; border-radius: 12px;
+            color: #0b0e1a; font-size: 16px; font-weight: 700;
+            cursor: pointer; transition: 0.2s; margin-top: 6px;
+        }
+        .btn:hover { transform: scale(1.01); box-shadow: 0 0 20px rgba(100, 255, 218, 0.3); }
+
+        .btn-secondary {
+            display: inline-block; text-decoration: none;
+            padding: 10px 16px; border-radius: 10px;
+            background: #0f1525; border: 1px solid #2e3a52;
+            color: #64ffda; font-size: 14px; font-weight: 500;
+            margin-top: 16px;
+        }
+        .btn-secondary:hover { border-color: #64ffda; }
+
+        .flash {
+            margin-top: 16px; padding: 12px 14px;
+            border-radius: 10px; font-size: 14px;
+            border-left: 5px solid #64ffda;
+            background: #0f2a24; color: #64ffda;
+        }
+        .flash.error {
+            border-left-color: #ff6b6b;
+            background: #2a1414; color: #ff9b9b;
+        }
+
+        .media-box {
+            margin-top: 18px; border-radius: 12px; overflow: hidden;
+            border: 1px solid #2e3a52; background: #000;
+        }
+        .media-box img, .media-box video {
+            display: block; width: 100%; height: auto;
+        }
+
+        .status {
+            margin-top: 18px; padding: 16px 18px;
+            border-radius: 12px; font-size: 16px; font-weight: 600;
+            border-left: 5px solid #22c55e;
+            background: #0f2a1e; color: #4ade80;
+        }
+        .status.alert {
+            border-left-color: #ef4444;
+            background: #2a1414; color: #ff8b8b;
+        }
+        .status .big { font-size: 18px; display: block; margin-bottom: 6px; }
+        .status .small { font-size: 14px; color: #a8b2d1; font-weight: 400; }
+
+        .section-title {
+            font-size: 15px; color: #ccd6f6;
+            margin: 22px 0 10px; font-weight: 600;
+        }
+
+        .det-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 14px; margin-top: 8px;
+            background: #0f1525; border-radius: 8px;
+            border-left: 4px solid #22c55e; font-size: 14px;
+        }
+        .det-row.violation { border-left-color: #ef4444; }
+        .det-row .score {
+            font-family: monospace; color: #8892b0; font-size: 13px;
+        }
+
+        .badge {
+            display: inline-block; padding: 3px 8px;
+            border-radius: 6px; font-size: 12px; font-weight: 600;
+            background: #0f2a1e; color: #4ade80; margin-left: 8px;
+        }
+        .badge.alert { background: #2a1414; color: #ff8b8b; }
+
+        .stats {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 10px; margin-top: 16px;
+        }
+        .stat {
+            background: #0f1525; padding: 14px 16px;
+            border-radius: 10px; border: 1px solid #2e3a52;
+        }
+        .stat .num { font-size: 22px; font-weight: 700; color: #64ffda; }
+        .stat .lbl { font-size: 12px; color: #8892b0; margin-top: 4px; }
+        .stat.alert .num { color: #ff6b6b; }
+
+        .footer-note {
+            margin-top: 24px; font-size: 12px;
+            color: #495670; text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🦺 PPE Control</h1>
+        <div class="sub">
+            Детекция СИЗ · YOLO ·
+            <b>{{ n_classes }} классов</b> ·
+            <b>{{ n_violations }}</b> нарушений
+        </div>
+
+        <!-- ==================== ФОРМА ==================== -->
+        {% if mode == 'index' %}
+            <form method="POST" action="{{ url_for('detect') }}" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="file">Фото или видео</label>
+                    <input type="file" id="file" name="file"
+                           accept="image/*,video/*" required>
+                    <span class="hint">
+                        Поддерживается: jpg, png, bmp, webp · mp4, avi, mov, mkv
+                    </span>
+                </div>
+                <button type="submit" class="btn">🔍 Проверить</button>
+            </form>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, msg in messages %}
+                    <div class="flash {% if category == 'error' %}error{% endif %}">{{ msg }}</div>
+                {% endfor %}
+            {% endwith %}
+        {% endif %}
+
+        <!-- ==================== РЕЗУЛЬТАТ: ФОТО ==================== -->
+        {% if mode == 'result_image' %}
+            <div class="media-box">
+                <img src="{{ image_url }}" alt="Результат">
+            </div>
+
+            <div class="status {% if has_violation %}alert{% endif %}">
+                <span class="big">
+                    {% if has_violation %}
+                        ⚠️ Обнаружены нарушения
+                    {% else %}
+                        ✅ Нарушений не найдено
+                    {% endif %}
+                </span>
+                <span class="small">
+                    {% if has_violation %}
+                        {{ violations|join(', ') }}
+                    {% else %}
+                        Все работники в СИЗ
+                    {% endif %}
+                </span>
+            </div>
+
+            {% if counts %}
+                <div class="section-title">Обнаружено объектов</div>
+                {% for cls, cnt in counts.items() %}
+                    <div class="det-row {% if cls in violations %}violation{% endif %}">
+                        <span>
+                            {{ cls }}
+                            {% if cls in violations %}
+                                <span class="badge alert">нарушение</span>
+                            {% else %}
+                                <span class="badge">ок</span>
+                            {% endif %}
+                        </span>
+                        <span class="score">×{{ cnt }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <a href="{{ url_for('index') }}" class="btn-secondary">← Загрузить ещё</a>
+        {% endif %}
+
+        <!-- ==================== РЕЗУЛЬТАТ: ВИДЕО ==================== -->
+        {% if mode == 'result_video' %}
+            <div class="media-box">
+                <video src="{{ video_url }}" controls autoplay loop></video>
+            </div>
+
+            <div class="status {% if has_violation %}alert{% endif %}">
+                <span class="big">
+                    {% if has_violation %}
+                        ⚠️ В видео зафиксированы нарушения
+                    {% else %}
+                        ✅ Нарушений не найдено
+                    {% endif %}
+                </span>
+                <span class="small">
+                    {% if has_violation %}
+                        Нарушения на {{ alert_frames }} из {{ total_frames }} кадров
+                    {% else %}
+                        Все {{ total_frames }} кадров без нарушений
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="num">{{ total_frames }}</div>
+                    <div class="lbl">Всего кадров</div>
+                </div>
+                <div class="stat {% if has_violation %}alert{% endif %}">
+                    <div class="num">{{ alert_frames }}</div>
+                    <div class="lbl">Кадров с нарушениями</div>
+                </div>
+            </div>
+
+            {% if violation_counts %}
+                <div class="section-title">Нарушения по классам</div>
+                {% for cls, cnt in violation_counts.items() %}
+                    <div class="det-row violation">
+                        <span>{{ cls }} <span class="badge alert">нарушение</span></span>
+                        <span class="score">×{{ cnt }} кадров</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <a href="{{ url_for('index') }}" class="btn-secondary">← Загрузить ещё</a>
+        {% endif %}
+
+        <div class="footer-note">
+            © 2026 · YOLOv8 · Детекция средств индивидуальной защиты
+        </div>
+    </div>
+</body>
+</html>
